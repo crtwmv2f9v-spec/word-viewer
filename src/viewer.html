@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Word Viewer</title>
+  <style>/*__INLINE_CSS__*/</style>
+</head>
+<body>
+  <div id="app">
+    <header class="toolbar" id="toolbar">
+      <div class="tb-group">
+        <button class="btn icon-only" id="btnOutline" title="目录大纲 (Outline)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3.5" cy="6" r="1.2" fill="currentColor"/><circle cx="3.5" cy="12" r="1.2" fill="currentColor"/><circle cx="3.5" cy="18" r="1.2" fill="currentColor"/></svg>
+        </button>
+      </div>
+
+      <div class="tb-title-wrap">
+        <span class="tb-filename" id="docTitle">Word Viewer</span>
+        <span class="tb-stats" id="docStats"></span>
+      </div>
+
+      <div class="tb-group" id="docControls">
+        <div class="seg" title="切换排版模式">
+          <button class="btn active" id="btnModeFlow">流式</button>
+          <button class="btn" id="btnModePaged">分页</button>
+          <button class="btn" id="btnModePdf" title="使用 LibreOffice 转换为 100% 原版式 PDF 预览">PDF 版式</button>
+        </div>
+
+        <div class="tb-sep"></div>
+
+        <div class="tb-group" id="zoomControls">
+          <button class="btn icon-only" id="btnZoomOut" title="缩小">−</button>
+          <span class="zoom-label" id="zoomLabel" title="点击重置缩放">100%</span>
+          <button class="btn icon-only" id="btnZoomIn" title="放大">+</button>
+        </div>
+
+        <div class="tb-sep"></div>
+
+        <button class="btn hidden" id="btnToggleChanges" title="切换显示修订 / 终稿无痕视图">
+          <span id="changesBtnText">修订</span>
+        </button>
+
+        <button class="btn" id="btnReview" title="批注与修订面板">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>批注</span>
+          <span class="badge hidden" id="reviewBadge">0</span>
+        </button>
+
+        <button class="btn icon-only" id="btnFind" title="文档内搜索 (⌘F)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+
+        <button class="btn icon-only" id="btnPaperTheme" title="切换纸张白底 / 夜间护眼">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+
+        <button class="btn icon-only" id="btnReload" title="刷新文档（本地文件支持保存后自动同步）">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </button>
+
+        <button class="btn outline" id="btnEditInWord" title="在桌面版 Microsoft Word 中打开原文直接编辑（保存后此处自动同步）">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span>Word 编辑</span>
+        </button>
+
+        <button class="btn icon-only" id="btnOpenOther" title="打开其他本地 Word 文件">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace" id="workspace">
+      <!-- Left Outline Drawer -->
+      <aside class="drawer hidden" id="outlineDrawer">
+        <div class="drawer-header">
+          <span>文档大纲与统计</span>
+          <button class="btn icon-only" id="btnCloseOutline" title="关闭">✕</button>
+        </div>
+        <div class="drawer-body" id="outlineBody"></div>
+      </aside>
+
+      <!-- Main Viewport -->
+      <main class="viewport" id="viewport">
+        <!-- Floating Search Bar -->
+        <div class="find-bar hidden" id="findBar">
+          <input class="find-input" id="findInput" type="text" placeholder="搜索文档内容..." />
+          <span class="find-count" id="findCount">0/0</span>
+          <button class="btn icon-only" id="btnFindPrev" title="上一个 (Shift+Enter)">↑</button>
+          <button class="btn icon-only" id="btnFindNext" title="下一个 (Enter)">↓</button>
+          <button class="btn icon-only" id="btnFindClose" title="关闭 (Esc)">✕</button>
+        </div>
+
+        <div id="stateContainer"></div>
+        <div class="paper-stage mode-flow hidden" id="paperStage">
+          <div id="docxStyles"></div>
+          <div class="docx-host" id="docxHost"></div>
+        </div>
+        <div class="pdf-stage hidden" id="pdfStage"></div>
+      </main>
+
+      <!-- Right Review Drawer -->
+      <aside class="drawer right hidden" id="reviewDrawer">
+        <div class="drawer-header">
+          <span>审阅（批注与修订）</span>
+          <button class="btn icon-only" id="btnCloseReview" title="关闭">✕</button>
+        </div>
+        <div class="drawer-tabs">
+          <button class="drawer-tab active" id="tabComments">批注 <span class="badge" id="tabCommentsCount">0</span></button>
+          <button class="drawer-tab" id="tabRevisions">修订 <span class="badge" id="tabRevisionsCount">0</span></button>
+        </div>
+        <div class="drawer-body" id="reviewBody"></div>
+      </aside>
+    </div>
+
+    <!-- Floating Selection Bar -->
+    <div class="sel-bar hidden" id="selBar">
+      <button class="btn" id="btnSelAttach" title="附加选中内容到输入框上下文">引用到对话</button>
+      <button class="btn" id="btnSelAsk" title="发送选中段落给 Antigravity 解读或润色">发给 AI</button>
+      <button class="btn" id="btnSelCopy" title="复制纯文本">复制</button>
+    </div>
+
+    <!-- Hidden File Input -->
+    <input type="file" id="filePicker" accept=".docx,.doc" class="hidden" />
+
+    <!-- Drag Overlay -->
+    <div class="drag-overlay hidden" id="dragOverlay">
+      <div class="drag-overlay-box">松开鼠标，立即在右侧阅读 Word 文档</div>
+    </div>
+
+    <!-- Image Lightbox -->
+    <div class="lightbox hidden" id="lightbox">
+      <img id="lightboxImg" alt="Preview" />
+    </div>
+
+    <!-- Toast -->
+    <div class="toast hidden" id="toast"></div>
+  </div>
+  <script>/*__INLINE_JS__*/</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="pageBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <linearGradient id="badgeBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E40AF"/>
+      <stop offset="100%" stop-color="#172554"/>
+    </linearGradient>
+  </defs>
+  <!-- Document base with ~10% outer margin -->
+  <path d="M34 14h46l24 24v70a8 8 0 0 1-8 8H34a8 8 0 0 1-8-8V22a8 8 0 0 1 8-8z" fill="url(#pageBg)"/>
+  <!-- Folded corner -->
+  <path d="M80 14v18a6 6 0 0 0 6 6h18z" fill="#93C5FD"/>
+  <!-- Document text lines -->
+  <rect x="46" y="48" width="44" height="6" rx="3" fill="#DBEAFE" opacity="0.92"/>
+  <rect x="46" y="62" width="44" height="6" rx="3" fill="#DBEAFE" opacity="0.86"/>
+  <rect x="46" y="76" width="38" height="6" rx="3" fill="#DBEAFE" opacity="0.82"/>
+  <rect x="46" y="90" width="28" height="6" rx="3" fill="#DBEAFE" opacity="0.75"/>
+  <!-- High-contrast W badge -->
+  <rect x="14" y="42" width="46" height="46" rx="10" fill="url(#badgeBg)" stroke="#EFF6FF" stroke-width="3"/>
+  <path d="M23 53h5.4l4.1 17.8L36.8 53h4.4l4.3 17.8L49.6 53H55l-6.6 25h-5.1l-4.3-16.4L34.7 78h-5.1z" fill="#FFFFFF"/>
+</svg>

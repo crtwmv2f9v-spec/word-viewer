@@ -1,0 +1,12 @@
+{
+  "name": "word-viewer",
+  "displayName": "Word Viewer",
+  "version": "1.0.0",
+  "description": "Native side-panel reader for Microsoft Word (.docx and .doc) files in Antigravity, with document outline, comments and Track Changes inspector, full-text search, quote-to-chat, and LibreOffice PDF fidelity view.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "在右侧边栏打开并阅读这份 Word 文档",
+    "汇总这份 Word 中的所有批注和修订记录",
+    "把这份 Word 转为原版式 PDF 在右侧打开核对排版"
+  ]
+}
